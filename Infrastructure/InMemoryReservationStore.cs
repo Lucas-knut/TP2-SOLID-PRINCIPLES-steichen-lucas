@@ -1,8 +1,9 @@
 namespace HotelReservation.Infrastructure;
 
 using HotelReservation.Models;
+using HotelReservation.Services;
 
-public class InMemoryReservationStore
+public class InMemoryReservationStore : IReservationStore
 {
     private readonly Dictionary<string, Reservation> _reservations = new();
 

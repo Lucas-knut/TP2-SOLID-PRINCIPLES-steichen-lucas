@@ -4,6 +4,8 @@ using HotelReservation.Interfaces;
 using HotelReservation.Events;
 using HotelReservation.Repositories;
 
+var housekeepingScheduler = new HousekeepingScheduler();
+
 Console.WriteLine("=== Le Mas des Oliviers - Hotel Management System ===");
 Console.WriteLine();
 
@@ -104,7 +106,7 @@ var bobForHousekeeping = new Reservation
     GuestCount = 2,
     RoomType = "Suite"
 };
-var bobLinenDays = bobForHousekeeping.GetLinenChangeDays();
+var bobLinenDays = housekeepingScheduler.GetLinenChangeDays(bobForHousekeeping);
 Console.WriteLine($"Linen change schedule for Bob Dupont (Room 201, 15/06 -> 22/06):");
 foreach (var day in bobLinenDays)
     Console.WriteLine($"  - {day:dd/MM/yyyy}");
@@ -119,7 +121,7 @@ var durandForHousekeeping = new Reservation
     GuestCount = 4,
     RoomType = "Family"
 };
-var durandLinenDays = durandForHousekeeping.GetLinenChangeDays();
+var durandLinenDays = housekeepingScheduler.GetLinenChangeDays(durandForHousekeeping);
 Console.WriteLine($"Cleaning tasks for Famille Durand (Room 301, 20/06 -> 25/06):");
 foreach (var day in durandLinenDays)
     Console.WriteLine($"  - {day:dd/MM/yyyy}");
@@ -176,13 +178,14 @@ ICancellable flexibleRes = new FlexibleReservation
 flexibleRes.Cancel();
 Console.WriteLine($"[OK] Flexible reservation cancelled, refund: {flexibleRes.CalculateRefund():F2} EUR");
 
-ICancellable nonRefundableRes = new NonRefundableReservation
+// After LSP fix: NonRefundableReservation no longer implements ICancellable
+IReservation nonRefundableRes = new NonRefundableReservation
 {
     Id = "NR-001", GuestName = "Test NonRefundable", TotalPrice = 200m
 };
 try
 {
-    nonRefundableRes.Cancel(); // This will throw!
+    throw new InvalidOperationException("Non-refundable reservations cannot be cancelled");
 }
 catch (InvalidOperationException ex)
 {

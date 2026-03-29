@@ -1,13 +1,17 @@
 namespace HotelReservation.Interfaces;
 
-// LSP VIOLATION (Example 1): NonRefundableReservation implements this interface
-// but throws on Cancel(), breaking the substitution principle.
-public interface ICancellable
+public interface IReservation
 {
     string Id { get; }
     string GuestName { get; }
     string Status { get; }
     decimal TotalPrice { get; }
-    void Cancel();
     decimal CalculateRefund();
 }
+
+public interface ICancellableReservation : IReservation
+{
+    void Cancel();
+}
+
+public interface ICancellable : ICancellableReservation { }
